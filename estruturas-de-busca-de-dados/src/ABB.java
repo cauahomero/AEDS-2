@@ -136,19 +136,41 @@ public class ABB<K, V> implements IMapeamento<K, V> {
         }
     }
 
-    @Override
-    public int tamanho() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'tamanho'");
+    public String caminhamentoEmOrdem(){
+        if(vazia()) {
+            throw new IllegalStateException("Vazia, nada pra percorrer");
+        }
+        return caminhamentoEmOrdem(raiz);
+    }
+
+    private String caminhamentoEmOrdem(No<K, V> raizArvore) {
+        if(raizArvore != null){
+            String resposta = caminhamentoEmOrdem(raizArvore.getEsquerda());
+            resposta += raizArvore.getItem();
+            resposta += caminhamentoEmOrdem(raizArvore.getDireita());
+            
+            return resposta;
+        } else {
+            return "";
+        }
     }
 
     @Override
     public String percorrer() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'percorrer'");
+        return caminhamentoEmOrdem();
     }
     
     public Boolean vazia() {
         return (this.raiz == null);
+    }
+
+    @Override 
+    public String toString(){
+    	return percorrer();
+    }
+
+    @Override
+    public int tamanho() {
+        return tamanho;
     }
 }
