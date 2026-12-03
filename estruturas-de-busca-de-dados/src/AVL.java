@@ -13,9 +13,22 @@ public class AVL<K, V> extends ABB<K, V> {
 
     @Override
     protected No<K,V> inserir(No<K, V> raizArvore, K chave, V item) {
+
         return balancear(super.inserir(raizArvore, chave, item));
     }
 
+    @Override
+    protected No<K,V> remover(No<K,V> raizArvore, K chave){
+
+        return balancear(super.remover(raizArvore, chave));
+    }
+
+    @Override
+    protected No<K, V> removerNoAntecessor(No<K, V> itemRetirar, No<K, V> raizArvore) {
+    	
+        return balancear(super.removerNoAntecessor(itemRetirar, raizArvore));
+    }
+    
     private No<K, V> balancear(No<K,V> raizArvore) {
         int fb;
         int fbFilho;
