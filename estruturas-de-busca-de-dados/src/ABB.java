@@ -8,22 +8,109 @@ public class ABB<K, V> implements IMapeamento<K, V> {
     private int tamanho;
 
     public ABB() {
-        init((Comparator<K>) Comparator.naturalOrder());
+        init(null);
     }
-
+    
     public ABB(Comparator<K> comparador) {
         init(comparador);
     }
-
+    
+    @SuppressWarnings("unchecked")  
     private void init(Comparator<K> comparador) {
         raiz = null;
         tamanho = 0;
-        this.comparador = comparador;
+		if (comparador == null) {
+			comparador = (Comparator<K>) Comparator.naturalOrder();
+		}
+		this.comparador = comparador;
     }
+
     @Override
     public int inserir(K chave, V item) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'inserir'");
+        this.raiz = inserir(this.raiz,chave, item);
+        tamanho++;
+
+        return tamanho;
+    }
+
+    protected No<K, V> inserir(No<K,V> raizArvore, K chave, V item) {
+        int comparacao;
+
+        if (raizArvore == null) {
+            raizArvore = new No<>(chave, item);
+        } else {
+            comparacao = comparador.compare(chave, raizArvore.getChave());
+            
+            if(comparacao < 0){
+                raizArvore.setEsquerda(inserir(raizArvore.getEsquerda(), chave, item));   
+            }
+
+            else if(comparacao > 0){
+                raizArvore.setDireita(inserir(raizArvore.getDireita(), chave, item));
+            }
+            else
+                throw new RuntimeException("Já tem esse ai já");
+        }
+
+        return raizArvore;
+    }
+
+    
+    @Override
+    public V remover(K chave) {
+        V item = pesquisar(chave);
+        
+        this.raiz = remover(this.raiz, chave);
+        tamanho--;
+        
+        return item;
+    }
+    
+    protected No<K, V> remover(No<K, V> raizArvore, K chave) {
+        int comparacao;
+        
+        if (raizArvore == null) {
+            throw new NoSuchElementException("Ta vazio da pra tirar nada nao.");
+        }
+        
+        comparacao = comparador.compare(chave, raizArvore.getChave());
+
+        if(comparacao == 0) {
+
+            if(raizArvore.getDireita() == null){
+                raizArvore = raizArvore.getEsquerda();
+            }
+
+            else if(raizArvore.getEsquerda() == null){
+                raizArvore = raizArvore.getDireita();
+            }
+            else {
+                raizArvore.setEsquerda(removerNoAntecessor(raizArvore, raizArvore.getEsquerda()));
+            }
+        }
+
+        else if(comparacao < 0) {
+          raizArvore.setEsquerda(remover(raizArvore.getEsquerda(), chave));  
+        }
+
+        else {
+            raizArvore.setDireita(remover(raizArvore.getDireita(), chave));
+        }
+
+        return raizArvore;
+    }
+
+    protected No<K, V> removerNoAntecessor(No<K, V> removido, No<K, V> raizArvore){
+        if(raizArvore.getDireita() != null) {
+            raizArvore.setDireita(removerNoAntecessor(raizArvore, raizArvore.getDireita()));
+        } else {
+            removido.setChave(raizArvore.getChave());
+            removido.setItem(raizArvore.getItem());
+
+            raizArvore = raizArvore.getEsquerda();
+        }
+
+        return raizArvore;
     }
 
     @Override
@@ -50,12 +137,6 @@ public class ABB<K, V> implements IMapeamento<K, V> {
     }
 
     @Override
-    public V remover(K chave) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'remover'");
-    }
-
-    @Override
     public int tamanho() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'tamanho'");
@@ -67,4 +148,7 @@ public class ABB<K, V> implements IMapeamento<K, V> {
         throw new UnsupportedOperationException("Unimplemented method 'percorrer'");
     }
     
+    public Boolean vazia() {
+        return (this.raiz == null);
+    }
 }
