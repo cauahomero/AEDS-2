@@ -155,6 +155,85 @@ public class ABB<K, V> implements IMapeamento<K, V> {
         }
     }
 
+    /** Atividadezinha de caminhamentos e afins */
+    // Raiz -> Esquerda -> Direita
+    public String caminhamentoPreOrdem(){
+        if(vazia()){
+            throw new IllegalStateException("Arvere vazia");
+        }
+
+        return caminhamentoPreOrdem(raiz);
+    }
+
+    private String caminhamentoPreOrdem(No<K,V> raizArvore){
+        if(raizArvore != null){
+            String resposta = raizArvore.getItem().toString();
+            resposta += caminhamentoPreOrdem(raizArvore.getEsquerda());
+            resposta += caminhamentoPreOrdem(raizArvore.getDireita());
+            
+            return resposta;
+        } else {
+            return " ";
+        }
+    }
+
+    // Esquerda -> Direita -> Raiz
+    public String caminhamentoPosOrdem(){
+        if(vazia()){
+            throw new IllegalStateException("Vazia num dá");
+        }
+
+        return caminhamentoPosOrdem(raiz);
+    }
+
+    private String caminhamentoPosOrdem(No<K,V> raizArvore) {
+        if(raizArvore != null) {
+            String resposta = caminhamentoPosOrdem(raizArvore.getEsquerda());
+            resposta += caminhamentoPosOrdem(raizArvore.getDireita());
+            resposta += raizArvore.getItem().toString();
+
+            return resposta;
+        } else {
+            return "";
+        }
+    }
+
+    // Direita -> Raiz -> Esquerda
+    public String caminhamentoDecrescente(){
+        if(vazia()){
+            throw new IllegalStateException("Vazia num dá");
+        }
+
+        return caminhamentoDecrescente(raiz);
+    }
+
+    private String caminhamentoDecrescente(No<K,V> raizArvore){
+        if(raizArvore != null){
+            String resposta = caminhamentoDecrescente(raizArvore.getDireita());
+            resposta += raizArvore.getItem().toString();
+            resposta += caminhamentoDecrescente(raizArvore.getEsquerda());
+
+            return resposta;
+        } else {
+            return "";
+        }
+    }
+
+    public V obterMenor(){
+        if(vazia()){
+            throw new IllegalStateException("Vazia num dá");
+        }
+
+        return obterMenor(raiz);
+    }
+
+    private V obterMenor(No<K,V> raizArvore){
+        if(raizArvore.getEsquerda() != null){
+            return obterMenor(raizArvore.getEsquerda());
+        } else{
+            return raizArvore.getItem();
+        }
+    }
     @Override
     public String percorrer() {
         return caminhamentoEmOrdem();
