@@ -219,6 +219,47 @@ public class ABB<K, V> implements IMapeamento<K, V> {
         }
     }
 
+    public int contarNos(){
+        if(vazia()){
+            return 0;
+        }
+        return contarNos(raiz);
+    }
+
+    private int contarNos(No<K,V> raizArvore){
+        if(raizArvore != null){
+            int soma = 1;
+            soma += contarNos(raizArvore.getEsquerda());
+            soma += contarNos(raizArvore.getDireita());
+            
+            return soma;
+        } else {
+            return 0;
+        }
+    }
+
+    public boolean verificarEstrita(){
+        return verificarEstrita(raiz);
+    }
+
+    private boolean verificarEstrita(No<K,V> raizArvore){
+        if(raizArvore != null) {
+            boolean a = raizArvore.getEsquerda() != null;
+            boolean b = raizArvore.getDireita() != null;
+
+            if (a != b){
+                return false;
+            }
+
+            boolean resposta = verificarEstrita(raizArvore.getEsquerda());
+            resposta = resposta && verificarEstrita(raizArvore.getDireita());
+
+            return resposta;
+        } else {
+            return true;
+        }
+    }
+
     public V obterMenor(){
         if(vazia()){
             throw new IllegalStateException("Vazia num dá");
@@ -230,7 +271,7 @@ public class ABB<K, V> implements IMapeamento<K, V> {
     private V obterMenor(No<K,V> raizArvore){
         if(raizArvore.getEsquerda() != null){
             return obterMenor(raizArvore.getEsquerda());
-        } else{
+        } else {
             return raizArvore.getItem();
         }
     }
